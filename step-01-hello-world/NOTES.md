@@ -1,6 +1,6 @@
 # Step 01 notes: Hello World: A Minimal Remote MCP Server on Cloudflare
 
-Live server: https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp   (replace after running npx cf deploy)
+Live server: https://learn-mcp-step-01.ahmadhabib092.workers.dev/mcp
 Route: Semester edition / On my own / FDE Hackathon   (keep one)
 Hours: in class ___ · at home ___ · total ___
 
