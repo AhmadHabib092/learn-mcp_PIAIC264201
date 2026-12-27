@@ -1,0 +1,869 @@
+\documentclass[10pt,a4paper]{article}
+
+% ============================================================
+% PACKAGES & TYPOGRAPHY
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=20mm,bottom=19mm,left=17mm,right=17mm,headheight=20pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{assets/}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+% ============================================================
+% COLOR PALETTE (Executive Technical Navy / Blue / Teal)
+% ============================================================
+\definecolor{navy}{HTML}{0F2B46}
+\definecolor{accent}{HTML}{1F6FEB}
+\definecolor{accentlight}{HTML}{EAF2FE}
+\definecolor{teal}{HTML}{0D7A5F}
+\definecolor{teallight}{HTML}{E6F4F0}
+\definecolor{amber}{HTML}{B45309}
+\definecolor{amberlight}{HTML}{FEF3E2}
+\definecolor{crimson}{HTML}{991B1B}
+\definecolor{crimsonlight}{HTML}{FEECEC}
+\definecolor{slate}{HTML}{475569}
+\definecolor{slatelight}{HTML}{F4F7FA}
+\definecolor{bordergray}{HTML}{CBD5E1}
+\definecolor{purple}{HTML}{5B21B6}
+\definecolor{purplelight}{HTML}{F3EEFE}
+
+% ============================================================
+% HYPERREF SETUP
+% ============================================================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=accent,
+  citecolor=teal,
+  pdftitle={Build and Sell MCP Apps: Complete Repository Analysis and Steps 0-24 Guide},
+  pdfauthor={Analysis of learn-mcp (Panaversity / CCDV-F Bootcamp Part I)},
+  pdfsubject={Model Context Protocol, Cloudflare Workers, Neon Postgres, Multi-Tenancy, Generative UI, CCDV-F}
+}
+
+% ============================================================
+% HEADERS & FOOTERS
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{slate}\textbf{learn-mcp}}
+\fancyhead[R]{\footnotesize\color{slate}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\color{slate}Repository Analysis \& Complete Guide (Steps 0--24)}
+\fancyfoot[R]{\footnotesize\color{navy}\textbf{Page \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bordergray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{bordergray}\leaders\hrule height \footrulewidth\hfill}}
+
+% ============================================================
+% SECTION STYLING
+% ============================================================
+\titleformat{\section}
+  {\Large\bfseries\color{navy}}
+  {\colorbox{navy}{\strut\color{white}\,\thesection\,}}
+  {0.6em}
+  {}
+  [\vspace{-0.4em}\color{accent}\titlerule]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{navy}}
+  {\color{accent}\thesubsection}
+  {0.5em}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{teal}}
+  {\thesubsubsection}
+  {0.4em}
+  {}
+
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1.5pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=1.5pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.18}
+
+% ============================================================
+% REUSABLE COMPONENTS (BADGES & CALLOUT BOXES)
+% ============================================================
+\newtcbox{\badge}[1]{on line,
+  colback=#1!12, colframe=#1!70, coltext=#1,
+  boxrule=0.5pt, arc=2pt,
+  left=3pt, right=3pt, top=1pt, bottom=1pt,
+  boxsep=0pt, fontupper=\scriptsize\bfseries\sffamily}
+
+\newtcolorbox{callout}[2][accent]{
+  enhanced, breakable,
+  colback=#1!6, colframe=#1!75!navy,
+  boxrule=0pt, leftrule=3.5pt, arc=2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small\color{navy},
+  title={#2},
+  attach title to upper={\par\vspace{2pt}}
+}
+
+\newtcolorbox{statcard}[2]{
+  enhanced, colback=slatelight, colframe=bordergray,
+  boxrule=0.6pt, arc=3pt, toptitle=2pt, bottomtitle=2pt,
+  left=5pt, right=5pt, top=6pt, bottom=6pt,
+  halign=center,
+  before skip=0pt, after skip=0pt,
+  fontupper=\centering,
+  title={#1}, colbacktitle=navy, coltitle=white,
+  fonttitle=\scriptsize\bfseries\sffamily,
+  #2
+}
+
+\newtcolorbox{stepbox}[3][navy]{
+  enhanced, breakable,
+  colback=white, colframe=#1!70,
+  colbacktitle=#1!10, coltitle=navy,
+  boxrule=0.6pt, leftrule=3.2pt, arc=2.5pt,
+  top=4.5pt, bottom=4.5pt, left=7.5pt, right=7.5pt,
+  fonttitle=\small\bfseries,
+  title={#2 \hfill {\normalfont\scriptsize\sffamily\color{slate}#3}},
+  before skip=4pt, after skip=4.5pt
+}
+
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ============================================================
+% DOCUMENT START
+% ============================================================
+\begin{document}
+
+% -------------------- COVER PAGE --------------------
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-7.2cm]current page.north east);
+  \fill[accent] ([yshift=-7.2cm]current page.north west) rectangle ([yshift=-7.42cm]current page.north east);
+  \fill[slatelight] ([yshift=2.2cm]current page.south west) rectangle (current page.south east);
+  \draw[bordergray,line width=0.6pt] ([yshift=2.2cm]current page.south west) -- ([yshift=2.2cm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{0.2cm}
+{\color{accentlight}\sffamily\small\bfseries PANAVERSITY \;|\; THE AI AGENT FACTORY, SECOND EDITION \;|\; REPOSITORY ANALYSIS}\\[0.45cm]
+{\color{white}\Huge\bfseries Build and Sell MCP Apps:\\[0.15em]Complete Analysis of \texttt{learn-mcp}}\\[0.45cm]
+{\color{accentlight}\large The CCDV-F Bootcamp Part I --- Purpose, Functions, Architecture,\\Deployments, Benefits, Steps 0--24, Grading \& Final Deliverables}
+
+\vspace{1.65cm}
+
+\begin{center}
+  \includegraphics[width=0.82\textwidth]{hero-light.png}\\[0.25em]
+  {\scriptsize\color{slate}\textit{Repository Hero Graphic (\code{assets/hero-light.png}): Claude and ChatGPT connecting to your multi-tenant MCP server on Cloudflare Workers.}}
+\end{center}
+
+\vfill
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=bordergray,boxrule=0.7pt,arc=3pt,left=10pt,right=10pt,top=7pt,bottom=7pt]
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.3cm} Y L{3.1cm} Y@{}}
+\textbf{\color{navy}Repository:} & \code{learn-mcp\_PIAIC264201} (fork of \code{panaversity/learn-mcp}) & \textbf{\color{navy}Snapshot Commit:} & \code{e518e39} (Dec 20, 2026) \\
+\textbf{\color{navy}MCP Spec Target:} & \code{2026-07-28} (stateless HTTP) & \textbf{\color{navy}Default Stack:} & TypeScript 7, Zod 4, \code{cf} 1.0, Neon \\
+\textbf{\color{navy}Total Structure:} & Step 00 + 21 Build Steps + 3 Exam Prep Steps & \textbf{\color{navy}Estimated Effort:} & 125--164 hrs (build) + 28--34 hrs (exam) \\
+\textbf{\color{navy}Primary Clients:} & claude.ai, Claude Desktop, ChatGPT & \textbf{\color{navy}License:} & MIT (\code{LICENSE}) \\
+\end{tabularx}
+\end{tcolorbox}
+
+\vspace{0.55cm}
+\begin{center}
+{\footnotesize\color{slate}Prepared directly from repository documentation, \code{AGENTS.md}, \code{README.md}, \code{SUBMITTING.md}, \code{docs/*}, and all \code{step-00} through \code{step-24} READMEs.\\
+Analysis date: December 20, 2026 \;\textbullet\; Generated for personal study and architectural reference.}
+\end{center}
+\hypersetup{pageanchor=true}
+\end{titlepage}
+
+% -------------------- TABLE OF CONTENTS --------------------
+\begingroup
+\setlength{\parskip}{1.2pt}
+\small
+\tableofcontents
+\endgroup
+\vspace{0.35cm}
+\begin{callout}[amber]{Important Note About This Repository}
+This is an \textbf{instructions-only hands-on bootcamp repository}, not a library or a starter-code archive. Every step folder contains a detailed \code{README.md} (concept links, ``Stockroom's ask,'' architecture notes, build prompts, testing targets, practice questions, and a submission checklist) with \textbf{no starter or solution code}. You write the code yourself---directing Claude (or an alternative coding agent)---inside your own fork, deploy each step to your own Cloudflare and Neon accounts, test it live in Claude and ChatGPT, tag it \code{step-NN-done}, and submit your fork. The status ``Ready to build'' means the learning instructions are complete, \emph{not} that a reference implementation has been separately built and tested.
+\end{callout}
+
+\newpage
+
+% ============================================================
+% SECTION 1: EXECUTIVE SUMMARY
+% ============================================================
+\section{Executive Summary: What Is This Repository?}
+
+\textbf{\code{learn-mcp}} (titled \textit{Build and Sell MCP Apps: The CCDV-F Bootcamp Part I}) is an open-source, hands-on engineering bootcamp created by \textbf{Panaversity} as the practical companion to \textit{The AI Agent Factory, Second Edition} (\url{https://agentfactory.panaversity.org/}), specifically drawing on \textbf{chapters 12 to 20}. It teaches developers how to design, build, secure, test, deploy, monetize, and defend \textbf{remote, multi-tenant Model Context Protocol (MCP) servers and interactive MCP Apps} that run inside both \textbf{Claude} (claude.ai and Claude Desktop) and \textbf{ChatGPT} (custom MCP servers in ChatGPT Plugins).
+
+\vspace{4pt}
+\noindent
+\begin{minipage}[t]{0.19\textwidth}\begin{statcard}{BUILD STEPS}{}{\Large\bfseries\color{navy}21}\\[2pt]{\scriptsize Steps 1--21\\(+ Step 00 check)}\end{statcard}\end{minipage}\hfill
+\begin{minipage}[t]{0.19\textwidth}\begin{statcard}{EXAM PREP}{}{\Large\bfseries\color{teal}3}\\[2pt]{\scriptsize Steps 22--24\\(no deploy)}\end{statcard}\end{minipage}\hfill
+\begin{minipage}[t]{0.19\textwidth}\begin{statcard}{MILESTONES}{}{\Large\bfseries\color{accent}6 + 1}\\[2pt]{\scriptsize 6 defended\\+ Exam ready}\end{statcard}\end{minipage}\hfill
+\begin{minipage}[t]{0.19\textwidth}\begin{statcard}{PRACTICE Qs}{}{\Large\bfseries\color{purple}345}\\[2pt]{\scriptsize + 2 fixed 70-Q\\mock exams}\end{statcard}\end{minipage}\hfill
+\begin{minipage}[t]{0.19\textwidth}\begin{statcard}{RANKING SCALE}{}{\Large\bfseries\color{amber}1,000}\\[2pt]{\scriptsize Graded fork\\(pass $\ge$ 720)}\end{statcard}\end{minipage}
+\vspace{6pt}
+
+\subsection{Current Fork Identity}
+\begin{itemize}
+  \item \textbf{Local workspace:} \code{/home/muhammadahmadhabib/WebDev/learn-mcp\_PIAIC264201}
+  \item \textbf{Git remote (\code{origin}):} \url{https://github.com/AhmadHabib092/learn-mcp_PIAIC264201.git} (forked from \code{panaversity/learn-mcp})
+  \item \textbf{Current state:} Clean working tree at commit \code{e518e39} (December 20, 2026); ready to begin at Step 00.
+  \item \textbf{Program terminology:} The repository explicitly calls itself a \textbf{bootcamp} (never a course, workbook, or lab; ``lab'' is reserved for in-chapter exercises in the companion book). Its sequel on self-improving AI Workers is \textit{Build and Sell Self Improving AI Workers: The CCDV-F Bootcamp Part II} (\code{learn-self-improving-workers}).
+  \item \textbf{Scope boundary:} Part I covers \textbf{MCP Apps only}. Self-improving AI Workers belong to Part II. Anything requiring a self-hosted chat front end (e.g., AG-UI, CopilotKit, A2UI) is explicitly out of scope so that one standard server works across Claude and ChatGPT.
+\end{itemize}
+
+\subsection{Who Is the Fictional Client? (Stockroom)}
+Rather than disconnected toy exercises, every single step has a realistic business reason framed around \textbf{Stockroom}, a fictional startup selling AI-native back-office software to small distributors and retailers. You act as Stockroom's \textbf{Forward Deployed Engineer (FDE)}:
+\begin{itemize}
+  \item \textbf{Steps 1--20:} Build Stockroom's first product---a multi-tenant sales assistant used from Claude and ChatGPT. It evolves continuously from a simple \code{greet} tool into account notes, a normalized 3NF Postgres database with forced row-level security, pgvector policy search, React widgets, company playbooks, Durable Object drafts/rate limits, bulk CSV imports via Queues, multi-step Workflows, MCP Tasks and Events, security hardening, CI/CD, an intent-driven sales dashboard, and Stripe billing with usage limits.
+  \item \textbf{Step 21 (Capstone):} Build Stockroom's \emph{next} product---\textbf{Stockroom Inventory} (inventory and purchasing)---from an open client brief rather than ready-made prompts (or substitute your own real client/domain).
+  \item \textbf{Steps 22--24 (Exam Prep):} Stockroom offers to pay for one exam attempt, but only once your measured scores prove readiness across the blueprint domains.
+\end{itemize}
+
+% ============================================================
+% SECTION 2: WHY THIS REPO EXISTS & THE BIG IDEA
+% ============================================================
+\section{Why This Repository Exists: The Need \& Big Idea}
+
+\subsection{The Shift: Headless Software and ``Outcome as a Service''}
+The bootcamp is anchored in a core thesis from \textit{The AI Agent Factory}: customers do not want to buy another dashboard to click through---they want \textbf{outcomes} done for them. Software does not disappear; it becomes the \textbf{rails} that AI agents run on. Your MCP server is that headless back-end, exposing reliable business capabilities, strict permissions, and verified data to Claude and ChatGPT, rendering an interactive UI inside the chat \emph{only} when a human needs to inspect data or make a decision.
+
+\begin{callout}[navy]{Guiding Principles of the Bootcamp}
+\begin{itemize}
+  \item \textbf{Core maxim:} \textit{``A developer builds software that works. An AI-native engineer directs AI to build software that can be trusted. A Forward Deployed Engineer ensures that the software solves a valuable business problem.''}
+  \item \textbf{Value chain:} \textit{``AI Workers are the means. Trusted outcomes are the value. Human accountability is the foundation.''}
+  \item \textbf{Division of labor:} \textit{``Humans define intent. AI Workers execute. Humans verify outcomes.''}
+  \item \textbf{Lifecycle:} \textit{``Build. Govern. Verify. Improve.''}
+  \item \textbf{Portability:} \textit{``The platforms are rented. The knowledge and the controls are yours.''}
+\end{itemize}
+\end{callout}
+
+\subsection{The North Star: Generative UI + MCP}
+MCP reached its second anniversary in November 2026 under the Linux Foundation's vendor-neutral Agentic AI Foundation, with over 2,500 contributors and 5 billion+ SDK downloads. Crucially, the \textbf{2026-07-28 specification} removed protocol sessions (\code{Mcp-Session-Id}) so servers are fully stateless behind any load balancer, and introduced optional extensions adopted progressively by clients. This bootcamp targets that spec and standardizes on \code{@modelcontextprotocol/ext-apps} for three screen categories:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.8cm} Y L{3.0cm}@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Screen Type} & \textbf{How It Works} & \textbf{Where Used} \\
+\midrule
+\textbf{Fixed} & Developer builds each React widget ahead of time. The model picks the widget matching the user's request and the tool supplies validated data. & Step 9 \\
+\textbf{Approved Parts} & Developer builds a library of small, audited widgets. The model composes a screen from approved parts, and the server validates every part and field before rendering. & Steps 19 \& 21 \\
+\textbf{Open} & The model generates arbitrary HTML/JS directly. \textbf{Explicitly rejected} because it is hard to secure against injection and XSS. & Not used \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}
+  \includegraphics[width=0.92\textwidth]{diagram-mcp-timeline-light.png}\\[0.25em]
+  {\scriptsize\color{slate}\textit{Two years of MCP (\code{assets/diagram-mcp-timeline-light.png}): spec releases from 2024-11-05 to 2026-07-28 and official extensions targeted by this bootcamp.}}
+\end{center}
+
+\subsection{Three Professional Capabilities \& Four Desired Outcomes}
+The bootcamp deliberately trains three capabilities in parallel:
+\begin{enumerate}
+  \item \textbf{Build with AI:} Direct Claude through small, planned iterations, verify every change against real server output, and commit only reviewed diffs.
+  \item \textbf{Think independently of AI:} Pass recorded milestone \textbf{project defences} (AI closed, explaining your own code) and diagnose planted faults \emph{without AI} in Step 23.
+  \item \textbf{Deliver measurable value through AI:} Solve concrete client requirements (Stockroom) culminating in a billable, documented, client-ready product with a commercial proposal.
+\end{enumerate}
+
+Alongside those capabilities, it builds Panaversity's four \textbf{Desired Outcomes} (modeled on Singapore MOE's Desired Outcomes of Education): (1) \textbf{a self-directed learner}, (2) \textbf{a confident AI-native professional}, (3) \textbf{a builder who contributes}, and (4) \textbf{a responsible steward of AI}. Every step ends with a three-line \textbf{Reflection} in \code{NOTES.md}: \textit{what I learned, what was hard and how I got past it, and what I will learn next on my own}.
+
+\subsection{Where It Fits: The Seven Panaversity Bootcamps \& Maturity Model}
+\code{learn-mcp} is \textbf{Bootcamp \#2} (Track 1: \textit{Build what AI Workers use}) in a unified seven-bootcamp progression:
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}c L{4.6cm} Y L{2.4cm}@{}}
+\toprule
+\rowcolor{slatelight}\textbf{\#} & \textbf{Bootcamp} & \textbf{Core Focus} & \textbf{Target Exam} \\
+\midrule
+1 & Put AI Workers to Work & Manage AI Workers (brief, check, sign off) & PCAO-F, CCAO-F \\
+\rowcolor{accentlight}\textbf{2} & \textbf{Build and Sell MCP Apps (You are here)} & \textbf{Multi-tenant remote MCP servers \& apps (Claude + ChatGPT)} & \textbf{PCDV-F, CCDV-F} \\
+3 & Self-Improving AI Workers (Part II) & AI Workers that hold roles, improve from feedback, sell outcomes & PCDV-F, CCDV-F \\
+4 & AI-Native Founders Academy (Part I) & Take a startup idea to a company that runs without you & PCSF-F \\
+5 & Ambient AI Workers (Academy Part II) & Standing duties, model-independent ambient workers & PCSF-F (Dom. 9) \\
+6 & Composable AI Workers (Academy Part III) & Portable bricks, A2A, WhatsApp, agent payments, handover & PCSF-P \\
+7 & Physical AI Workers (Academy Part IV) & Sensors, actuators, MHS drivers, factory line, Rust firmware & PCPAI-F \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+  \includegraphics[width=0.88\textwidth]{diagram-maturity-model-light.png}\\[0.25em]
+  {\scriptsize\color{slate}\textit{AI-Native Services Maturity Model (\code{assets/diagram-maturity-model-light.png}): CCDV-F Part I maps to \textbf{Level 3}---an AI-native service firm where Digital FTEs do the work and humans verify and sign off.}}
+\end{center}
+
+% ============================================================
+% SECTION 3: REPOSITORY FUNCTIONS, STRUCTURE & TOOLING
+% ============================================================
+\section{Repository Functions, Structure \& Built-In Tooling}
+
+\subsection{Primary Functions of This Repo}
+\begin{itemize}
+  \item \textbf{Incremental Engineering Curriculum:} 21 self-contained, progressive step specifications where each step copies the previous step's code and adds one architectural layer to the same deployed remote MCP server.
+  \item \textbf{Exam Preparation System:} 345 scenario-based practice questions embedded across Steps 1--24, plus a dedicated 3-step exam module (Steps 22--24) with two fixed 70-question mock exams (\code{mock/} and \code{mock-b/}).
+  \item \textbf{Agent Governance \& Instructions:} \code{AGENTS.md} (imported by \code{CLAUDE.md}) enforces exact stack rules, teaching principles, book-edition constraints (never deprecated v1), and safety guardrails for any AI coding agent operating in the repo.
+  \item \textbf{Automated Self-Checking \& Practice Skills:} Ready-to-upload Claude skills in \code{skills/} and \code{.claude/skills/} automate pre-commit checks (\code{work-checker}) and interactive quizzes/timed mocks (\code{practice-questions}).
+  \item \textbf{Operational Playbooks (\code{docs/}):} Comprehensive guides covering costs, zero-cost workflows, FDE career readiness, the Panaversity AI Method, Cloudflare CLI usage, semester timetables, and four-level app verification.
+  \item \textbf{Submission \& Public Ranking Hub:} \code{SUBMITTING.md} defines the exact fork/tag/rubric process; \code{RANKING.md} publishes the \textit{Official All Pakistan FDE and AI-Native Startup Founders Ranking}.
+\end{itemize}
+
+\subsection{Repository Layout}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}L{4.8cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Path} & \textbf{Purpose} \\
+\midrule
+\code{README.md} & Bootcamp overview, philosophy, stack summary, workflow, roadmap, milestones, and panaversity program path. \\
+\code{AGENTS.md}, \code{CLAUDE.md} & Strict coding-agent rules, tech stack spec, repo conventions, and step rules (\code{CLAUDE.md} imports \code{AGENTS.md}). \\
+\code{SUBMITTING.md} & Fork, clone, sync, deploy, tag (\code{step-NN-done}), secret safety, Google Form submission, 10/20-pt rubrics, defences. \\
+\code{RANKING.md} & Public AI Examination Board leaderboard (snapshot Dec 20, 2026: top ranked scores across bootcamps). \\
+\code{.gitignore} & Excludes \code{node\_modules}, \code{.cloudflare}, \code{.wrangler}, and \code{.dev.vars} from public forks. \\
+\code{.claude/skills/} & Vendored Anthropic skills (\code{build-mcp-server}, \code{build-mcp-app}, \code{build-mcpb}) + copies of both bootcamp skills. \\
+\code{skills/} & Source + uploadable ZIPs for \code{work-checker-skill.zip} and \code{practice-questions-skill.zip}. \\
+\code{assets/} & Light/dark PNG diagrams (hero, MCP timeline, Agent Factory Stack, maturity model, class flows, AI method). \\
+\code{docs/} & 21 student guides + \code{docs/classes/class-01.md} to \code{class-15.md} (15-class semester workspaces). \\
+\code{step-00-readiness-check/} & Un-graded 7-skill readiness self-check and environment setup (no deployment). \\
+\code{step-01-*} \dots \code{step-21-*} & 21 build steps (each has \code{README.md} only; learners create their own code, \code{NOTES.md}, and screenshots). \\
+\code{step-22-*} \dots \code{step-24-*} & 3 exam-prep steps; \code{step-24-timed-practice/} also ships \code{mock/} and \code{mock-b/} (questions + answers). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The Two Bootcamp Skills + Three Anthropic Skills}
+\begin{itemize}
+  \item \textbf{\code{work-checker} (bootcamp skill):} Runs automated checks before committing---verifies required files, \code{NOTES.md}, absence of secrets, stack/tenant-isolation rules, typecheck, tests, architecture check, and probes the live \code{/mcp} URL as an unauthenticated caller (confirming refusal from Step 4 on). It reports leads with quotes; it never edits or grades work.
+  \item \textbf{\code{practice-questions} (bootcamp skill):} Runs step/class practice questions one at a time, explains why wrong options fail, pulls companion book quizzes, and administers Step 24's Mock A and Mock B as strict timed 120-minute sittings (never touching the book's sample exam).
+  \item \textbf{Vendored Anthropic skills (\code{mcp-server-dev}):} \code{build-mcp-server} (scaffolding/tool design), \code{build-mcp-app} (interactive widgets), and \code{build-mcpb} (local MCP bundles). Where a skill predates MCP spec \code{2026-07-28} or SDK v2, the step's prompt wins.
+\end{itemize}
+
+\subsection{How Learners Work: Panaversity AI Method \& PALF}
+\textbf{Local-first, human-in-the-loop workflow (5 stages):} (1) Define the problem (\textit{Stockroom's ask}), (2) Set up environment (clone fork via GitHub Desktop, Claude project + local folder + GitHub fork, least-privilege permissions, bootcamp-only accounts), (3) Write the 4-part brief (provided as step prompts), (4) Improve in graded rounds toward 9.5/10 using the \textbf{Dr. Gilsdorf method} (a failed test or cross-tenant leak always overrides any numeric grade; milestone steps also get a second AI's read-only review via Codex or ChatGPT web), and (5) Read every diff and \textbf{commit/tag/push manually in GitHub Desktop}. \textbf{Claude never commits or pushes.}
+
+\textbf{Learning Framework (PALF):} \textit{Read} (book chapters 12--20 at home for understanding) $\to$ \textit{Build} (steps in your fork, flipped-classroom or solo, for skill) $\to$ \textit{Defend} (milestone recordings, AI-free fault drills, and public-rubric grading for verifiable proof).
+
+\subsection{Key Student Guides in \code{docs/}}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{5.6cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Guide File} & \textbf{What It Covers} \\
+\midrule
+\code{agent-factory-stack.md} & Architecture guide: why each service exists, MCP app vs.\ traditional web app, and honest Cloudflare lock-in trade-offs. \\
+\code{why-typescript-and-workers.md} & Why harness engineering favors TypeScript over Python and Workers over containers (\code{workers-vs-cloud-run.md} compares Cloud Run). \\
+\code{cloudflare-cli-with-your-agent.md} & Safe agent rules and teaching prompts for letting Claude run \code{cf} 1.0 commands while you approve and question them. \\
+\code{costs-and-cleanup.md} & Free-tier limits (10 Neon branches, 10 D1 DBs), cleanup after grading, and avoiding surprise charges. \\
+\code{affordable-agentic-ai.md} & Low-cost AI tool comparison (free tiers, Codex, OpenCode, direct APIs, local models). \\
+\code{quratulain-zero-cost-ai-workflow.md} & Documented \$0-new-spending workflow from the first learner to finish (free OpenCode models + free cloud tiers + Inspector). \\
+\code{agentic-app-verification.md} & The 4 verification levels and \code{VERIFICATION.md} evidence package (Steps 17, 18, 21). \\
+\code{ccdv-f-skills-map.md} & Honest mapping of all 24 CCDV-F v1.1 exam objectives to steps, evidence, and remaining gaps. \\
+\code{becoming-an-fde.md} & Forward Deployed Engineer role, skills, hiring, and 90-day client deployment playbook. \\
+\code{fde-hackathon.md} & Pakistan's First FDE Hackathon (starts Nov 27, 2026; closes \textbf{Sun Jan 17, 2027, 11:59 PM PKT}; free entry). \\
+\code{student-guide.md} \& \code{semester-edition.md} & 15-class university/cohort timetable and weekly workspaces (\code{docs/classes/class-01.md} to \code{class-15.md}). \\
+\code{panaversity-ai-method.md} & Full five-step method, end-of-step grading prompt, and mapping of Build/Govern/Verify/Improve across steps. \\
+\code{take-charge-of-your-own-learning.md} & Self-directed learning habits and reflection prompt template (\code{notes-template.md}). \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+% ============================================================
+% SECTION 4: USES, BENEFITS & COST MANAGEMENT
+% ============================================================
+\section{Uses, Benefits \& Cost Strategy}
+
+\subsection{Primary Uses}
+\begin{itemize}
+  \item \textbf{Certification Preparation:} Hands-on preparation for \textbf{PCDV-F Exam 3 (the Connector Exam)} covering chapters 12--20, and strong practical preparation for roughly one-third of Anthropic's \textbf{CCDV-F v1.1} exam (plus exam-taking stamina through 345 questions and 2 full mocks).
+  \item \textbf{International Freelancing / FDE Portfolio:} Produces live, deployed, multi-tenant MCP servers, a full capstone app, security/architecture documentation, and a 3-minute client demo video suitable for paying international clients.
+  \item \textbf{Startup / SaaS Technical Foundation:} Teaches the exact rails needed to launch an AI-native service business (auth, RBAC, SSO, RLS, vector RAG, billing, usage metering, CI/CD, directory distribution).
+  \item \textbf{University / Cohort Flipped Classroom:} Pre-packaged into 15 three-hour classes (\code{docs/classes/}) with synchronized student guides and milestone submission windows.
+  \item \textbf{Pakistan's First FDE Hackathon:} Completing Steps 1--21 by \textbf{January 17, 2027} qualifies builders to be selected to work with Zia Khan and his team on international Business MCP Apps.
+\end{itemize}
+
+\subsection{Key Benefits}
+\begin{itemize}
+  \item \textbf{Zero-to-Low Infrastructure Cost:} Every single step fits Cloudflare Workers Free, Neon Free (with cleanup), and Stripe test mode; the user's AI client pays for inference tokens during normal app use.
+  \item \textbf{Production-Grade Multi-Tenancy from Day One:} Unlike tutorials that tack auth on at the end, company tenancy flows through KV keys (Step 4), Postgres composite keys (Step 5), forced RLS (Step 6), dedicated enterprise DB routing (Step 7), vector search (Step 8), Durable Object IDs (Step 11), Queue/Workflow envelopes (Steps 12--13), and billing counters (Step 20).
+  \item \textbf{Cross-Client Portability:} Strict reliance on standard MCP \code{2026-07-28} and \code{@modelcontextprotocol/ext-apps} avoids vendor lock-in to ChatGPT-only (\code{window.openai}) or Claude-only quirks.
+  \item \textbf{Real Verifiable Proof (No Copy-Paste Illusion):} No solution code exists; every milestone requires a recorded voice defence and cross-tenant tests, giving employers and clients genuine confidence in your skill.
+  \item \textbf{Self-Contained Step Architecture:} Every step folder has its own \code{package.json}, \code{cloudflare.config.ts}, \code{tsconfig.json}, and lockfile (no root workspace), so you can inspect, deploy, or demo any snapshot independently.
+\end{itemize}
+
+\subsection{Cost \& Free-Tier Resource Management}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.5cm} L{1.5cm} L{2.8cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Service} & \textbf{Steps} & \textbf{Plan Needed} & \textbf{Cost / Free-Tier Watch-Out} \\
+\midrule
+Claude (Code + Projects) & All & Paid Pro+ (or free alt.) & Primary real cost unless using the documented \$0 OpenCode route. \\
+ChatGPT (custom MCP) & Testing & Account allowing custom MCP & Depends on ChatGPT plan / workspace policy. \\
+Cloudflare Workers & 1--21 & Workers Free & \$0; over-limit requests fail rather than bill. \\
+Workers KV & 2--4, 7+ & Workers Free & \$0; watch daily write cap on heavy tests. \\
+Cloudflare D1 (Auth) & 4--21 & Workers Free & \textbf{10-DB limit!} Export + delete graded DBs or add a 2nd free CF account at Step 13. \\
+Neon Postgres & 5--21 & Neon Free & \textbf{10-branch limit!} Delete graded branches (or 2nd project at Step 13). Keep \code{main}. \\
+Hyperdrive & 6+ & Workers Free & \$0; daily query allowance resets 00:00 UTC. \\
+Workers AI (\code{bge-m3}) & 8+ & Workers Free & \$0 within daily Neuron allowance for small docs. \\
+Durable Objects & 11+ & Workers Free & \$0; must use SQLite storage backend (default). \\
+Queues & 12+ & Workers Free & \$0 at bootcamp scale; delete unused queues after grading. \\
+Workflows & 13+ & Workers Free & \$0 at bootcamp scale; free-plan runs retain state for 3 days. \\
+Anthropic / Claude API & 17, (23) & Prepaid credits & Pennies--dollars per eval run; \emph{manual dual-client eval pass accepted at \$0}. \\
+Stripe & 20, (21) & Test mode only & \$0 forever in test mode. \textbf{Never switch to live keys.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% SECTION 5: THE AGENT FACTORY STACK & ARCHITECTURE
+% ============================================================
+\section{The Agent Factory Stack \& Deployment Architecture}
+
+\subsection{Standard Technology Stack}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.8cm} L{4.7cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Layer} & \textbf{Choice} & \textbf{Why / Hard Rule} \\
+\midrule
+Language & TypeScript (strict mode) & Harness engineering, not model training. \textbf{No Python} in steps. \\
+TS Tooling & TypeScript 7 (\code{noEmit}) + \code{cf} 1.0 + Vite plugin 2.0 & Config in typed \code{cloudflare.config.ts} (replaces \code{wrangler.jsonc}). \code{cf workers types \&\& tsc}. UTC \code{compatibilityDate}, no \code{nodejs\_compat} flag needed after 2026-08-04. \\
+Validation & Zod 4 & Single schema source for tool input, output, structured results, TS types, and JSON Schema. No 2nd validator. \\
+Hosting / CLI & Cloudflare Workers via \code{cf} 1.0 & Serverless global edge; zero VMs. \code{cf dev} / \code{cf deploy}. GA Dec 8, 2026. \\
+MCP Transport & Streamable HTTP at \code{/mcp} & Stateless remote endpoint per spec \code{2026-07-28}. \\
+MCP Server SDK & \code{createMcpHandler} (\code{agents/mcp/server}) + \code{@modelcontextprotocol/server} (v2) & Created once at module level; fresh server per request. \textbf{Never} \code{@modelcontextprotocol/sdk} (v1) or deprecated \code{McpAgent}. \\
+Auth \& Tenancy & Better Auth + D1 + \code{organization} + \code{@better-auth/sso} & OAuth sign-in, companies/roles, OIDC/SAML enterprise SSO. D1 holds \emph{auth only}. \\
+Business DB & Neon Postgres + Hyperdrive + RLS & Normalized 3NF, pooling, forced row-level security; dedicated DB for enterprise tier (Step 7). \\
+Semantic Search & pgvector on Neon + \code{bge-m3} on Workers AI & 1,024-dim embeddings in the \emph{same} tables under the \emph{same} RLS. No separate vector DB. \\
+UI Widgets & React + \code{@modelcontextprotocol/ext-apps} & Sandboxed MCP Apps widgets (Step 9) + composed dashboard (Step 19). \\
+State \& Async & Durable Objects, Queues, Workflows & Consistent per-user state (11), batch retries + DLQ (12), durable waiting jobs (13--14). \\
+Testing \& Evals & Vitest (\code{@cloudflare/vitest-plugin}) + Claude API evals & Runs inside Workers runtime (\code{config: true}); replaces deprecated \code{vitest-pool-workers}. \\
+Payments & Stripe (test mode) & Checkout, webhooks, plans, and per-company usage gating (Step 20). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}
+  \includegraphics[width=0.92\textwidth]{diagram-agent-factory-stack-light.png}\\[0.25em]
+  {\scriptsize\color{slate}\textit{The Agent Factory Stack (\code{assets/diagram-agent-factory-stack-light.png}): five layers from AI client intelligence down to Neon Postgres + pgvector.}}
+\end{center}
+
+\subsection{Progressive Architecture Evolution (Steps 1 \texorpdfstring{$\to$}{to} 21)}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=4mm and 3.5mm,
+  layer/.style={draw=navy!70,rounded corners=3pt,fill=slatelight,minimum width=2.45cm,minimum height=1.55cm,align=center,font=\scriptsize,line width=0.7pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=accent}
+]
+  \node[layer,fill=accentlight] (m1) {\textbf{\color{navy}M1: Core MCP}\\[2pt]Steps 1--4\\Workers, KV,\\Tools/Res/Prompts,\\Better Auth + D1};
+  \node[layer,fill=teallight,right=of m1] (m2) {\textbf{\color{navy}M2: Data \& RAG}\\[2pt]Steps 5--8\\Neon 3NF, Hyperdrive,\\Forced RLS, Tenant\\Router, pgvector};
+  \node[layer,fill=purplelight,right=of m2] (m3) {\textbf{\color{navy}M3: UI \& Skills}\\[2pt]Steps 9--10\\React MCP Apps,\\Shared \& Per-Org\\Skills over MCP};
+  \node[layer,fill=amberlight,right=of m3] (m4) {\textbf{\color{navy}M4: State \& Async}\\[2pt]Steps 11--15\\Durable Objects,\\Queues + DLQ,\\Workflows, Tasks, Events};
+  \node[layer,fill=crimsonlight,right=of m4] (m5) {\textbf{\color{navy}M5: Production}\\[2pt]Steps 16--18\\Security Hardening,\\Evals, 4-Level Verify,\\Staging/Prod CI/CD};
+  \node[layer,fill=navy!12,right=of m5] (m6) {\textbf{\color{navy}M6: Product}\\[2pt]Steps 19--21\\Intent Dashboard,\\Stripe Billing, Limits,\\Capstone App};
+  \draw[arr] (m1) -- (m2);
+  \draw[arr] (m2) -- (m3);
+  \draw[arr] (m3) -- (m4);
+  \draw[arr] (m4) -- (m5);
+  \draw[arr] (m5) -- (m6);
+  % Defence markers
+  \foreach \n/\lbl in {m1/Def 4, m2/Def 8, m3/Def 10, m4/Def 15, m5/Def 18, m6/Def 21} {
+    \node[below=2.5mm of \n,draw=teal!80,fill=white,rounded corners=2pt,font=\tiny\bfseries\sffamily,text=teal,inner sep=2pt] {\lbl};
+  }
+\end{tikzpicture}%
+}
+\end{center}
+
+\subsection{The Four Levels of Verification (\code{VERIFICATION.md})}
+Introduced in Step 17, re-run before release in Step 18, and handed to the client in Step 21:
+\begin{enumerate}
+  \item \textbf{Level 1 --- Source Code:} Typecheck (\code{cf workers types \&\& tsc}), \code{ARCHITECTURE.md} boundary check, and human diff review.
+  \item \textbf{Level 2 --- Automated Tests:} Vitest in Workers runtime, MCP integration \& cross-tenant isolation suites, and 30-prompt eval set.
+  \item \textbf{Level 3 --- Running App in Browser:} Real browser checks (Claude in Chrome, \code{chrome-devtools-mcp}, or Playwright against MCP Apps \code{basic-host}) confirming rendered widget figures, console cleanliness, and network behavior.
+  \item \textbf{Level 4 --- Domain Verification (Business Oracle):} Independent trusted answers worked out in SQL or spreadsheet (never generated by the server itself) covering money totals, top-N rankings, date edges, empty results, and cross-tenant refusals.
+\end{enumerate}
+
+% ============================================================
+% SECTION 6: COMPLETE STEP-BY-STEP GUIDE (STEPS 0–24)
+% ============================================================
+\section{Complete Guide to All Steps (Step 00 \& Steps 1--24)}
+
+\subsection{Master Overview Table}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}c L{3.0cm} c L{3.1cm} L{4.35cm} L{2.0cm}@{}}
+\toprule
+\rowcolor{navy}\color{white}\textbf{\#} & \color{white}\textbf{Step Title} & \color{white}\textbf{MS} & \color{white}\textbf{Deployed Infra} & \color{white}\textbf{What You Build (Core Output)} & \color{white}\textbf{Tag / Def.} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{navy}\color{white}\textbf{\#} & \color{white}\textbf{Step Title} & \color{white}\textbf{MS} & \color{white}\textbf{Deployed Infra} & \color{white}\textbf{What You Build (Core Output)} & \color{white}\textbf{Tag / Def.} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+00 & Are You Ready? Readiness Check & -- & None (local setup) & Fork, Claude project, 2 skills, \code{NOTES.md} & \code{step-00-done} \\
+01 & Hello World Remote MCP & M1 & Worker \code{learn-mcp-step-01} & \code{greet}, \code{get\_time} over Streamable HTTP & \code{step-01-done} \\
+02 & Designing Good Tools & M1 & Worker \code{-02} + KV & Notes CRUD tools; bad vs.\ good design & \code{step-02-done} \\
+03 & Resources \& Prompts & M1 & Worker \code{-03} + KV & \code{note://\{id\}} resources + \code{summarize\_notes} & \code{step-03-done} \\
+04 & Auth (Better Auth + D1) & M1 & Worker \code{-04} + KV + D1 & OAuth, orgs/roles, SSO info, admin tool & \code{step-04-done}* \\
+05 & Relational DBs \& 3NF & M2 & Worker \code{-05} + D1 + Neon br. & Staging CSV $\to$ 3NF sales schema; 3 RO tools & \code{step-05-done} \\
+06 & Neon Prod: Hyperdrive \& RLS & M2 & Worker \code{-06} + HD + RLS & Paginated/transactional tools + forced RLS & \code{step-06-done} \\
+07 & Multi-Tenant Architecture & M2 & Worker \code{-07} + 2 HD/DBs & \code{TENANCY.md}, tenant router, enterprise DB & \code{step-07-done} \\
+08 & Semantic Search (pgvector) & M2 & Worker \code{-08} + W.AI + pgvec & \code{search\_sales\_policy}, \code{find\_products}, CI set & \code{step-08-done}* \\
+09 & Generative UI (MCP Apps) & M3 & Worker \code{-09} (+ stack) & Fixed React widgets: table, chart, form & \code{step-09-done} \\
+10 & Skills over MCP & M3 & Worker \code{-10} (+ stack) & Shared + per-company playbook skills & \code{step-10-done}* \\
+11 & Durable Objects & M4 & Worker \code{-11} + DO (SQLite) & \code{UserState} DO: drafts, rate limits, alarm & \code{step-11-done} \\
+12 & Background Work (Queues) & M4 & Worker \code{-12} + Queue + DLQ & \code{bulk\_import\_orders}, idempotent consumer & \code{step-12-done} \\
+13 & Cloudflare Workflows & M4 & Worker \code{-13} + Workflow & \code{generate\_sales\_report} + approval wait & \code{step-13-done} \\
+14 & Long Work with Tasks & M4 & Worker \code{-14} + Workflow & MCP Tasks over WF + \code{TaskStatus} widget & \code{step-14-done} \\
+15 & Events Extension & M4 & Worker \code{-15} + DO + Queue & \code{order.created}, \code{sales.threshold\_reached} & \code{step-15-done}* \\
+16 & Security Hardening & M5 & Worker \code{-16} (+ stack) & \code{SECURITY.md}, aud check, elicitation, tests & \code{step-16-done} \\
+17 & Testing, Evals \& Observability & M5 & Worker \code{-17} + CI & Vitest, 30 evals, logs, \code{ARCHITECTURE/VERIFY} & \code{step-17-done} \\
+18 & Deploy \& Cross-Client Test & M5 & Staging + Prod custom domain & CI/CD, rollback, \code{plan.md}, \code{REVIEW.md} & \code{step-18-done}* \\
+19 & Intent-Driven Dashboard & M6 & Worker \code{-19} (+ stack) & Approved widget library composed by model & \code{step-19-done} \\
+20 & Billing \& Distribution & M6 & Worker \code{-20} + Stripe (test) & 3 plans, Checkout/webhook, DO limits, dir pack & \code{step-20-done} \\
+21 & Capstone MCP App & M6 & Fresh \code{learn-mcp-step-21} & \textbf{Stockroom Inventory} (Core + 2+ Extras) & \code{step-21-done}* \\
+22 & Know the Exam & M7 & None (local CLI + tests) & Blueprint map, TS scorer, Sitting 1 & \code{step-22-done} \\
+23 & Revise Weak Domains & M7 & None (throwaway branches) & Fault drills (no AI), Dom 3 drills, gap build & \code{step-23-done} \\
+24 & Timed Practice \& Booking & M7 & None (local scorer + mocks) & Sittings 2+, Mock A/B, trend, booking note & \code{step-24-done} \\
+\end{longtable}
+\noindent{\scriptsize\textit{* Asterisk marks mandatory recorded \textbf{project defence} steps (Steps 4, 8, 10, 15, 18, and 21). Abbreviation key: HD = Hyperdrive, W.AI = Workers AI, DO = Durable Object, DLQ = Dead-Letter Queue, WF = Workflow, RO = Read-Only. Workers named \code{learn-mcp-step-NN}; D1 DBs named \code{learn-mcp-step-NN-auth} (Steps 4--20); Neon branches named \code{step-NN} (Steps 5--20).}}
+\endgroup
+
+\subsection{Step 00: Are You Ready? Readiness Check (Un-graded Setup)}
+\begin{stepbox}[slate]{Step 00: Are You Ready? Readiness Check}{\code{step-00-readiness-check/} \;|\; Tag: \code{step-00-done}}
+\textbf{Purpose:} Short self-check (~1 hr if passing all checks; 1--10 hrs reading per failed check) so learners can test out of assumed prerequisites before Step 1. \textbf{No deployment, no screenshots, not graded.}\\[2pt]
+\textbf{The Seven Checks:} (1) Git and GitHub (fork, clone, read diff, commit, tag, push in GitHub Desktop), (2) The terminal (\code{node} v24+, \code{npm}, \code{git}, \code{npx cf} versions), (3) Reading TypeScript, (4) HTTP, JSON and APIs, (5) SQL basics, (6) Keeping secrets safe (\code{.dev.vars}, never commit keys), (7) Working with Claude in a Claude project (instructions, permissions, installing \code{work-checker} and \code{practice-questions} skills and passing both self-tests).\\[2pt]
+\textbf{Output:} Local fork + configured Claude project + \code{step-00-readiness-check/NOTES.md} recording tool versions, check results, and 3 reflection lines.
+\end{stepbox}
+
+\subsection{Milestone 1: A Remote MCP Server (Steps 1--4 \;|\; 18--22 hours)}
+\textit{Goal: Ship a signed-in remote MCP server, with companies and roles, working in both Claude and ChatGPT.}
+
+\begin{stepbox}[accent]{Step 01: Hello World --- Minimal Remote MCP Server}{\code{step-01-hello-world/} \;|\; \code{step-01-done}}
+\textbf{Stockroom's ask:} Prove a remote server works end to end inside both Claude and ChatGPT with zero local installation.\\
+\textbf{What you build:} Minimal TypeScript MCP server using stateless \code{createMcpHandler} (\code{agents/mcp/server}) and MCP SDK v2 (\code{@modelcontextprotocol/server}), Zod 4 schemas, and two tools---\code{greet} and \code{get\_time}---so you observe the model choosing between tools. Tested locally in MCP Inspector.\\
+\textbf{What you deploy:} Cloudflare Worker \code{learn-mcp-step-01} on \code{*.workers.dev/mcp} via \code{cf deploy} (configured with \code{cloudflare.config.ts}), connected as a custom connector in claude.ai/Claude Desktop and ChatGPT.\\
+\textbf{Key concepts:} Remote (Streamable HTTP) vs.\ local (stdio), stateless \code{2026-07-28} requests (no \code{Mcp-Session-Id}), \code{server/discover}, handler-once / server-per-request pattern.
+\end{stepbox}
+
+\begin{stepbox}[accent]{Step 02: Designing Good Tools}{\code{step-02-tool-design/} \;|\; \code{step-02-done}}
+\textbf{Stockroom's ask:} First real feature---account notes for sales reps (e.g., ``called Ali at Karachi Foods, wants a price list on Friday'')---with tools the model calls accurately every time.\\
+\textbf{What you build:} Refactored notes toolset (\code{list\_notes}, \code{get\_note}, \code{create\_note}, \code{delete\_note}) backed by KV, comparing a \emph{badly designed} version against a \emph{well-designed} version (tight Zod schemas, clear descriptions, annotations like \code{readOnlyHint}/\code{destructiveHint}, compact structured results, recoverable errors).\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-02} + Cloudflare \textbf{Workers KV} namespace for notes persistence.
+\end{stepbox}
+
+\begin{stepbox}[accent]{Step 03: Resources and Prompts (The Other Two Primitives)}{\code{step-03-resources-and-prompts/} \;|\; \code{step-03-done}}
+\textbf{Stockroom's ask:} Let reps attach account notes directly to a chat, and let managers run a ready-made weekly summary request without inventing another tool.\\
+\textbf{What you build:} Keeps all Step 2 tools, adds each note as an MCP \textbf{resource} (\code{note://\{id\}}) and adds a \code{summarize\_notes} \textbf{prompt} (optionally filtered by tag), demonstrating when to expose data via Tools vs.\ Resources vs.\ Prompts.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-03} + Workers KV namespace.
+\end{stepbox}
+
+\begin{stepbox}[teal]{Step 04: Authorization with Better Auth and D1 \;\badge{teal}{DEFENCE REQUIRED}}{\code{step-04-auth/} \;|\; \code{step-04-done}}
+\textbf{Stockroom's ask:} Stockroom sells to companies, not individuals---staff must sign in, see only their own notes, enforce admin vs.\ member roles, and prepare for enterprise SSO.\\
+\textbf{What you build:} OAuth-protected notes server using \textbf{Better Auth} with the \code{organization} plugin (first sign-in creates a personal company; roles \code{member}/\code{admin}) and planning/support notes for \code{@better-auth/sso} (OIDC/SAML). KV keys become strictly tenant-scoped: \code{org:<orgId>:user:<userId>:note:<noteId>}. Adds admin-only \code{list\_company\_members} tool.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-04} + Workers KV + Cloudflare \textbf{D1 database} \code{learn-mcp-step-04-auth} (auth data only).\\
+\textbf{Defence:} First recorded project defence (max 5 min): live demo, one tool end to end, tenant-key isolation decision, and one change you made to Claude's output.
+\end{stepbox}
+
+\subsection{Milestone 2: Multi-Tenant Business Data and Retrieval (Steps 5--8 \;|\; 28--36 hours)}
+\textit{Goal: Design a 3NF schema, enforce forced row-level security, route shared vs.\ dedicated databases, and build cited semantic search.}
+
+\begin{stepbox}[accent]{Step 05: Relational Databases and Normal Forms with Neon}{\code{step-05-relational-databases/} \;|\; \code{step-05-done}}
+\textbf{Stockroom's ask:} Customers want to ask business questions over a messy historical sales spreadsheet (``who bought the most last month?'').\\
+\textbf{What you build:} Migrations loading a flat CSV into a \code{staging} schema, then normalizing it through 1NF $\to$ 2NF $\to$ 3NF into \code{customers}, \code{categories}, \code{products}, \code{orders}, and \code{order\_items} (every row carrying \code{org\_id}). Exposes three read-only schema/sales tools.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-05} + D1 \code{learn-mcp-step-05-auth} + \textbf{Neon Postgres} branch \code{step-05}.
+\end{stepbox}
+
+\begin{stepbox}[accent]{Step 06: Production Data Tools: Hyperdrive, Writes \& Forced RLS}{\code{step-06-neon-production/} \;|\; \code{step-06-done}}
+\textbf{Stockroom's ask:} Paying customers will page through thousands of orders and create new ones; a query bug must \emph{never} expose another company's rows.\\
+\textbf{What you build:} Production sales tools: \code{list\_orders} (filters + cursor pagination), \code{get\_sales\_summary} (month/product/customer totals), and \code{create\_order} (validated, transactional, user/org-scoped). Connects as a least-privilege Postgres role with \textbf{forced row-level security (RLS)} policies on every business table.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-06} + D1 + Neon branch \code{step-06} + Cloudflare \textbf{Hyperdrive} connection pooling config.
+\end{stepbox}
+
+\begin{stepbox}[accent]{Step 07: Multi-Tenant MCP Servers and Databases}{\code{step-07-multi-tenancy/} \;|\; \code{step-07-done}}
+\textbf{Stockroom's ask:} Serve many small distributors on a shared plan \emph{plus} a large retailer requiring its own isolated Neon database and sign-in---from one deployment.\\
+\textbf{What you build:} \code{TENANCY.md} decision record comparing the three isolation models; centralized \code{tenant} module resolving \code{\{ orgId, userId, role, tier \}} once per request from the token (never tool input); reusable helpers \code{tenantKey()}, \code{tenantObjectName()}, and \code{TenantEnvelope}; a \textbf{tenant router} dispatching shared-tier orgs to the shared Hyperdrive/RLS DB and enterprise orgs to their dedicated Hyperdrive/Neon DB; automated cross-tenant isolation test suite.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-07} + D1 + shared Neon/Hyperdrive + dedicated enterprise Neon/Hyperdrive config.
+\end{stepbox}
+
+\begin{stepbox}[teal]{Step 08: Search by Meaning with pgvector \;\badge{teal}{DEFENCE REQUIRED}}{\code{step-08-semantic-search-pgvector/} \;|\; \code{step-08-done}}
+\textbf{Stockroom's ask:} Let reps search company-specific sales policies (discounts, returns, credit terms) and products by meaning, citing exact sources or abstaining honestly.\\
+\textbf{What you build:} pgvector migration creating \code{policy\_documents} and \code{policy\_passages} (\code{org\_id}, document, line, text, \code{vector(1024)}) plus product description embeddings---all under forced RLS. Seeds two companies with different discount limits via \code{npm run embed}. Adds \code{search\_sales\_policy} (up to 3 cited passages or \code{abstained: true} below threshold) and \code{find\_products}, plus a retrieval question set running in CI.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-08} + D1 + Neon branch \code{step-08} (pgvector) + Hyperdrive + Cloudflare \textbf{Workers AI} binding (\code{@cf/baai/bge-m3}).\\
+\textbf{Defence:} Second recorded project defence (max 5 min), focusing on tenant-scoped data/retrieval isolation.
+\end{stepbox}
+
+\subsection{Milestone 3: Screens and Know-How (Steps 9--10 \;|\; 10--12 hours)}
+\textit{Goal: Return interactive React widgets inside chat and serve shared + company-specific skills from your MCP server.}
+
+\begin{stepbox}[purple]{Step 09: Generative UI with MCP Apps}{\code{step-09-generative-ui-mcp-apps/} \;|\; \code{step-09-done}}
+\textbf{Stockroom's ask:} Replace walls of JSON/text with clear, interactive sales screens rendered right inside Claude and ChatGPT.\\
+\textbf{What you build:} Three \textbf{fixed React widgets} built with standard \code{@modelcontextprotocol/ext-apps}: an \textbf{orders table}, a \textbf{sales chart}, and an \textbf{order-entry form}, each with a text fallback and strictly scoped to the signed-in company's data. The model chooses which widget fits the user's request.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-09} (bundling sandboxed HTML/JS MCP App assets) + D1 + Neon branch \code{step-09} + Hyperdrive + Workers AI.
+\end{stepbox}
+
+\begin{stepbox}[teal]{Step 10: Skills over MCP \;\badge{teal}{DEFENCE REQUIRED}}{\code{step-10-skills-over-mcp/} \;|\; \code{step-10-done}}
+\textbf{Stockroom's ask:} Teach the AI Stockroom's monthly review workflow and each customer company's own sales targets, terms, and sign-off procedures.\\
+\textbf{What you build:} A shared \code{monthly-sales-review} skill (guiding Neon queries, widget selection, and summary writing) plus a dynamic \code{company-playbook} skill built per company from Neon settings. Adds admin-only \code{update\_company\_playbook}. \textit{Client support note:} Skills over MCP is a \textbf{beta extension}; keeps a plain-tool fallback for clients without support. Also introduces an optional un-graded first look at the book's Connector sample exam.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-10} + D1 + Neon branch \code{step-10} + Hyperdrive + Workers AI.\\
+\textbf{Defence:} Third recorded project defence (max 5 min).
+\end{stepbox}
+
+\subsection{Milestone 4: State and Long-Running Work (Steps 11--15 \;|\; 18--24 hours)}
+\textit{Goal: Handle consistent per-user state, rate limits, background bulk imports, durable multi-step jobs, MCP Tasks, and Events---all tenant-scoped.}
+
+\begin{stepbox}[amber]{Step 11: Per-User State with Durable Objects}{\code{step-11-durable-objects/} \;|\; \code{step-11-done}}
+\textbf{Stockroom's ask:} Reps build multi-line orders across several chat messages before submitting, and Stockroom must prevent runaway calls from abusing the server.\\
+\textbf{What you build:} A SQLite-backed \code{UserState} \textbf{Durable Object} (one per signed-in user, named via \code{tenantObjectName()}) holding the draft order and rate-limit counter. Adds \code{add\_to\_draft}, \code{view\_draft}, \code{clear\_draft}, and \code{submit\_draft} (commits to Neon via \code{create\_order}). Enforces rate limits on write tools and sets a 24-hour alarm to auto-clear stale drafts.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-11} + \textbf{Durable Objects} (SQLite backend) + D1 + Neon + Hyperdrive.
+\end{stepbox}
+
+\begin{stepbox}[amber]{Step 12: Background Work with Queues}{\code{step-12-queues/} \;|\; \code{step-12-done}}
+\textbf{Stockroom's ask:} Customers need to import hundreds/thousands of historical orders from CSV without hitting tool timeouts or overwhelming Neon.\\
+\textbf{What you build:} \code{bulk\_import\_orders} validates CSV headers, splits rows into batches carrying \code{TenantEnvelope}, enqueues them, and returns an import ID immediately. The Worker's \code{queue()} consumer \emph{re-checks tenant authority at run time} (a test removes the user mid-import and verifies remaining batches are refused) and inserts idempotently (keyed by import ID + row number) with retries and a dead-letter queue (DLQ). \code{get\_import\_status} reads progress/failures from Neon's \code{imports} table. \textit{Looking ahead note:} discusses MCP's draft File Uploads extension (pre-signed R2 upload under \code{org:<orgId>:}) in \code{NOTES.md}.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-12} + Queues \code{learn-mcp-step-12-order-imports} \& DLQ \code{learn-mcp-step-12-order-imports-dlq} + Neon/HD/DO/D1.
+\end{stepbox}
+
+\begin{stepbox}[amber]{Step 13: Durable Jobs with Cloudflare Workflows}{\code{step-13-cloudflare-workflows/} \;|\; \code{step-13-done}}
+\textbf{Stockroom's ask:} Generate multi-stage year-end sales reports that survive crashes/redeploys and pause until a manager approves publishing.\\
+\textbf{What you build:} \code{generate\_sales\_report} Workflow using named, saved \code{step.do} steps (paginated Neon reads, summaries, DB save), \code{step.sleep}, and \code{step.waitForEvent} for human approval. Tools: \code{start\_sales\_report}, \code{get\_report\_status}, and \code{approve\_report}. Includes a run-time authority test verifying a demoted approver cannot publish.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-13} + \textbf{Cloudflare Workflows} binding + existing stack.
+\end{stepbox}
+
+\begin{stepbox}[amber]{Step 14: Long-Running Work with MCP Tasks}{\code{step-14-tasks/} \;|\; \code{step-14-done}}
+\textbf{Stockroom's ask:} Expose the durable report Workflow through MCP's standard Tasks interface so supporting clients track and cancel it natively.\\
+\textbf{What you build:} Exposes Step 13's \code{generate\_sales\_report} as an \textbf{MCP Task} (task handle = tenant-checked Workflow ID; progress/result via \code{tasks/get}; cancellation terminates the Workflow) plus a \code{TaskStatus} React widget. Retains \code{start\_sales\_report}/\code{get\_report\_status} as fallbacks. \textit{Client support note:} Tasks became GA in Claude in Nov 2026; fallback guarantees portability everywhere.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-14} + Workflows + MCP Apps widget + existing stack.
+\end{stepbox}
+
+\begin{stepbox}[teal]{Step 15: Events Extension \;\badge{teal}{DEFENCE REQUIRED}}{\code{step-15-events/} \;|\; \code{step-15-done}}
+\textbf{Stockroom's ask:} Notify subscribing clients automatically when an order is created or monthly sales cross a target threshold---without slowing down \code{create\_order}.\\
+\textbf{What you build:} Two deduplicated events---\code{order.created} (minimal non-PII payload) and \code{sales.threshold\_reached}. Per-company subscriptions and last-sent threshold live in \code{UserState} Durable Object; delivery runs asynchronously through a Queue. Adds \code{list\_recent\_events} fallback tool. \textit{Client support note:} Events is a \textbf{beta extension} (poll/push/webhook models) still rolling out across clients.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-15} + DO + Queue + Workflow + existing stack.\\
+\textbf{Defence:} Fourth recorded project defence (max 5 min).
+\end{stepbox}
+
+\subsection{Milestone 5: Production (Steps 16--18 \;|\; 16--20 hours)}
+\textit{Goal: Harden security, automate tests/evals/observability, verify at four levels, and ship safely with staging, production, and rollback.}
+
+\begin{stepbox}[crimson]{Step 16: Security Hardening for MCP Servers}{\code{step-16-security-hardening/} \;|\; \code{step-16-done}}
+\textbf{Stockroom's ask:} Prepare the server to face hostile inputs, confused-deputy attacks, stolen tokens, and auditors.\\
+\textbf{What you build:} \code{SECURITY.md} (threat model, risks, mitigations, proving tests), strict token-audience checks, least-privilege tool scopes, \textbf{elicitation confirmations} before destructive/costly actions (GA in Claude Nov 2026), untrusted-text marking/escaping, input size/format validation, audit logging, and secret-leak prevention. Automated tests cover wrong audience, cross-tenant access, prompt injection inside imported customer/product names, oversized input, and secret redaction.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-16} (hardened) + existing stack.
+\end{stepbox}
+
+\begin{stepbox}[crimson]{Step 17: Testing, Evals and Observability}{\code{step-17-testing-and-observability/} \;|\; \code{step-17-done}}
+\textbf{Stockroom's ask:} Ship weekly without silently breaking customer workflows when a tool description changes.\\
+\textbf{What you build:} Vitest suite in Workers runtime (unit, integration, cross-tenant isolation), \code{evals/} folder with \textbf{30 prompts} (expected tools/widgets + per-client results via Claude API MCP connector or full manual dual-client pass on \$0 route), structured logs \& traces per call, \code{ARCHITECTURE.md} + automated boundary-check script, GitHub Actions CI workflow, \code{OBSERVABILITY.md}, and the 4-level \textbf{\code{VERIFICATION.md}} evidence package (including independent business oracle).\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-17} + CI pipeline + existing stack.
+\end{stepbox}
+
+\begin{stepbox}[teal]{Step 18: Deploying and Testing Across Clients \;\badge{teal}{DEFENCE REQUIRED}}{\code{step-18-deploy-and-test/} \;|\; \code{step-18-done}}
+\textbf{Stockroom's ask:} Go live for paying customers with staging, production, tested CI/CD deploys, and safe rollback.\\
+\textbf{What you build:} Production deployment on a \textbf{custom domain} (or dedicated prod Worker), isolated \textbf{staging and production environments} (separate D1/Neon), CI/CD pipeline testing before deploying, release checklist + documented rollback steps, cross-client test plan (claude.ai, Claude Desktop, ChatGPT), plus working approval files \code{plan.md} and \code{REVIEW.md}. Re-runs Level 3/4 checks on staging.\\
+\textbf{What you deploy:} Staging + Production Workers (\code{learn-mcp-step-18}) with custom domain + separate auth/data environments.\\
+\textbf{Defence:} Fifth recorded project defence (max 5 min).
+\end{stepbox}
+
+\subsection{Milestone 6: A Product (Steps 19--21 \;|\; 35--50 hours)}
+\textit{Goal: Deliver an intent-driven dashboard, add SaaS billing and directory distribution, and build the client-ready capstone.}
+
+\begin{stepbox}[navy]{Step 19: Generative UI --- An Intent-Driven Sales Dashboard}{\code{step-19-generative-ui-dashboard/} \;|\; \code{step-19-done}}
+\textbf{Stockroom's ask:} Managers don't want to learn a dashboard---they want to ask ``how did we do last quarter?'' and immediately get the right composed screen.\\
+\textbf{What you build:} Complete sales-insights server with an \textbf{approved widget library} composed dynamically by the model from user intent (server validates every component and field). Pulls live data from \emph{every} layer built so far: Neon sales data, Durable Object draft order, Queue import status, and Workflow report runs. Evaluated across Claude and ChatGPT, plus retrospective on where generative UI beats fixed UI (and vice versa).\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-19} + full backend stack.
+\end{stepbox}
+
+\begin{stepbox}[navy]{Step 20: Billing and Distribution}{\code{step-20-billing-and-distribution/} \;|\; \code{step-20-done}}
+\textbf{Stockroom's ask:} Generate revenue, cap usage costs per plan, and get listed in Claude's and ChatGPT's directories.\\
+\textbf{What you build:} Three subscription plans stored in Neon; \textbf{Stripe Checkout} link (opens outside chat) + verified webhook handler updating the company's plan; per-plan monthly usage limits enforced on \emph{every} tool call via a \textbf{company-ID-keyed Durable Object}; \code{get\_my\_plan} tool + usage widget; and \code{DISTRIBUTION.md} with completed directory checklists and submission assets for both Claude and ChatGPT directories.\\
+\textbf{What you deploy:} Worker \code{learn-mcp-step-20} + Stripe \textbf{test mode} Checkout \& webhooks + DO usage counters + full stack.
+\end{stepbox}
+
+\begin{stepbox}[teal]{Step 21: Capstone --- Complete Client-Ready MCP App \;\badge{teal}{DEFENCE + 20 PTS}}{\code{step-21-capstone-mcp-app/} \;|\; \code{step-21-done}}
+\textbf{Stockroom's ask:} Build \textbf{Stockroom Inventory} (products, stock levels, suppliers, purchase orders) from a client brief instead of prompts---or bring your own real client/domain!\\
+\textbf{What you build:} Fresh, standalone, portfolio-grade MCP app meeting \textbf{every Core row} + \textbf{at least 2 justified Extra rows} (justifying cost/simpler alternatives for chosen extras, and 1 line explaining every omitted extra). Also delivers: \code{CLIENT.md} (acceptance tests + pricing), 25-prompt evaluation, full 4-level \code{VERIFICATION.md}, architecture/handover notes, 3-minute client demo video, required-reading commercial proposal in \code{NOTES.md} (service, target customer, price per result from \textit{Sell the work, not the software}), and a separate up-to-10-minute project defence.\\
+\textbf{What you deploy:} Fresh live portfolio Worker \code{learn-mcp-step-21} + Neon project/branch + D1 auth DB (recommended to keep live long term).
+\end{stepbox}
+
+\subsubsection*{Step 21 Capstone: Core vs.\ Extra Requirements Matrix}
+\begingroup
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{3.5cm} c L{3.0cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Requirement} & \textbf{Type} & \textbf{Tech (Step)} & \textbf{Stockroom Inventory Feature} \\
+\midrule
+Remote server, good tools & \textbf{Core} & Workers, tools (1, 2) & Products, stock levels, suppliers, purchase orders; annotations \& recoverable errors. \\
+Sign-in, many companies & \textbf{Core} & Better Auth, D1, RLS (4, 6) & Company staff, roles (\code{staff}, \code{manager}), isolated company data. \\
+Tenant isolation everywhere & \textbf{Core} & Multi-tenancy (7) & Shared tables + RLS, scoped keys/objects/msgs/events, cross-tenant suite. \\
+Business data (3NF) & \textbf{Core} & Neon Postgres (5, 6) & Products, stock movements, suppliers, purchase orders in 3NF. \\
+Screens in the chat & \textbf{Core} & MCP Apps, Gen UI (9, 19) & Stock table, reorder form, PO card, KPI dashboard chosen by intent. \\
+Safe against attack & \textbf{Core} & Hardening (16) & Threat model, audience check, least privilege, elicitation, injection test. \\
+Proven and observable & \textbf{Core} & Tests, evals, logs (17) & Tests, 25-prompt evals, logs/traces, 4-level \code{VERIFICATION.md} + oracle. \\
+Production & \textbf{Core} & CI/CD, envs (18) & Staging + production environments, CI/CD, release checklist + rollback. \\
+A price & \textbf{Core} & Pricing (20) & Monthly price backed by Cloudflare/Neon costs in \code{CLIENT.md} \& \code{NOTES.md}. \\
+\midrule
+Reference data \& prompts & Extra & Resources/prompts (3) & Supplier terms \& catalog resources; ``weekly stock check'' prompt. \\
+Company SSO & Extra & \code{@better-auth/sso} (4) & Staff sign in with customer's identity provider (OIDC/SAML). \\
+Enterprise dedicated DB & Extra & Tenant router (7) & Dedicated Neon DB for one enterprise customer. \\
+Search by meaning & Extra* & pgvector (8) & Supplier terms/rules/catalog RAG with citations/abstention (*Core if doc Q\&A). \\
+Fast slightly-stale cache & Extra & Workers KV (2--4, 7) & Cached supplier catalog and company settings. \\
+Know-how / Playbooks & Extra & Skills over MCP (10) & \code{weekly-reorder-review} + per-company reorder/approver playbook. \\
+Consistent per-user state & Extra & Durable Objects (11) & Multi-turn PO draft and per-user rate limits. \\
+Background bulk import & Extra & Queues (12) & CSV supplier price list or stock count import with failure report. \\
+Multi-step job w/ waiting & Extra & Workflows (13) & PO approval $\to$ send $\to$ wait for delivery confirmation $\to$ reminders. \\
+Long work, standard face & Extra & Tasks (14) & Month-end stock valuation report tracked via MCP Tasks. \\
+Proactive event notices & Extra & Events (15) & \code{stock.low}, \code{po.approved}, \code{delivery.received} events. \\
+Self-serve plans \& billing & Extra & Stripe + DO (20) & SaaS per-company plans, usage limits, test-mode Checkout. \\
+Directory listing pack & Extra & Distribution (20) & Submission pack for Claude's and ChatGPT's directories. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\subsection{Milestone 7: Exam Ready (Steps 22--24 \;|\; 28--34 hours \;|\; Pass/Fail, No Deploy)}
+\textit{Goal: Prepare for \textbf{PCDV-F Exam 3 (the Connector Exam)} in the CCDV-F 1.1 style. These three steps add \textbf{zero code} to the MCP server, deploy \textbf{no Worker, D1, or Neon branch}, are graded pass/fail on evidence in \code{work/}, and are optional for the FDE Hackathon. Rule: never paste any sample-exam or mock question into AI chats or files you write.}
+
+\begin{stepbox}[purple]{Step 22: Know the Exam}{\code{step-22-know-the-exam/} \;|\; \code{step-22-done}}
+\textbf{What you build (all local, no deploy):} \code{work/exam-facts.md} (Connector Exam vs.\ CCDV-F facts); \code{work/blueprint.md} (all 24 exam objectives mapped to your fork's files or study gaps); \code{work/practice-answers.md} (your answers to Steps 1--21's practice questions); \textbf{\code{scorer/}} (a TypeScript CLI tool with tests that grades \code{practice-answers.md} against step README keys by domain/objective); \code{work/practice-scores.md}; \code{work/practice-as-the-guide-asks.md}; \code{work/patterns.md}; plus \textbf{Sitting 1} of the book's PCDV-F Connector sample exam (\code{work/sitting-1.png} + \code{work/missed.md}).
+\end{stepbox}
+
+\begin{stepbox}[purple]{Step 23: Revise Your Weak Domains}{\code{step-23-revise-weak-domains/} \;|\; \code{step-23-done}}
+\textbf{What you build (throwaway \code{drill/<objective>} branches; \code{main} untouched):} \code{work/revision-plan.md} (weak objectives before/after); at least \textbf{4 fault drills} planted by Claude on throwaway branches of \emph{your own server} and diagnosed \textbf{without AI} before opening the sealed answer (\code{work/drills/drill-NN-answer.md} + \code{drill-NN.test.ts}); \textbf{2 Domain 3 Claude Code drills} (a deny rule/hook blocking \code{git push}, and a custom skill); \code{work/guide-gap.md} (closing one exam-guide gap by building it); \code{work/my-questions.md} (10 exam-style questions you write); and \code{work/pace-drill.md} (20 timed questions, tracking each block of 5). All drill branches are deleted after logging.
+\end{stepbox}
+
+\begin{stepbox}[purple]{Step 24: Timed Practice and Booking}{\code{step-24-timed-practice/} \;|\; \code{step-24-done}}
+\textbf{What you build (ships \code{mock/} \& \code{mock-b/} in repo):} \code{work/exam-plan.md} (exam-day pacing/flagging strategy, written without AI); Sitting 2+ screenshots (\code{work/sitting-2.png}, etc., spaced $\ge$ 3 days apart); extends Step 22's TypeScript scorer with a tested \code{mock} command; completes two fixed unseen \textbf{70-question mock exams} (\code{mock/} and \code{mock-b/}, saving \code{my-answers.md} and \code{review.md} explaining every missed question); \code{work/trend.md} tracking overall and per-domain progress; and a final booking note in \code{NOTES.md} for Stockroom.\\[2pt]
+\textbf{Readiness Gate:} \textbf{Two consecutive sittings at $\ge$ 85\% overall, with no single domain below 75\%.} (You pass Step 24 either by meeting the gate or by submitting an honest revision plan to meet it.)
+\end{stepbox}
+
+% ============================================================
+% SECTION 7: AT THE END — WHAT YOU GET (OUTPUTS & DELIVERABLES)
+% ============================================================
+\section{At the End: What You Actually Get (Outputs \& Deliverables)}
+
+\subsection{Completion Levels \& Time Investment}
+You do not have to reach Step 24 to extract serious value. The bootcamp defines four progressive milestones:
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.4cm} c L{2.2cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{Level} & \textbf{Steps} & \textbf{Est.\ Time} & \textbf{What You Walk Away With} \\
+\midrule
+\textbf{Foundation} & 1--4 & 18--22 hrs & Signed-in remote MCP server with Better Auth, D1, companies, roles, and KV working in Claude \& ChatGPT. \\
+\textbf{Professional} & 1--10 & 56--70 hrs & Multi-tenant server on Neon with forced RLS, enterprise DB routing, cited pgvector RAG, React MCP Apps widgets, and served skills. \\
+\textbf{Advanced} & 1--21 & 125--164 hrs & Full SaaS-ready MCP app (Durable Objects, Queues, Workflows, Tasks, Events, hardening, CI/CD, dashboard, Stripe) + Capstone + commercial proposal. \\
+\textbf{Exam Ready} & 1--24 & 153--198 hrs & All of Advanced + custom TS exam scorer + diagnosed fault drills + 2 mock exams + measured readiness gate status and booking plan. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Concrete Artifacts Inside Your Completed Fork}
+\begin{enumerate}
+  \item \textbf{Working Codebases (21 isolated folders + 1 TS scorer):} Tagged snapshots \code{step-01-done} through \code{step-21-done} (plus \code{step-22-done} to \code{step-24-done}), each self-contained and reproducible.
+  \item \textbf{Live Portfolio Deployment:} Keep at least \code{learn-mcp-step-21} (and its Neon branch/D1 DB) running long term as your live client demo URL; earlier graded steps may be exported and deleted to stay on free tiers.
+  \item \textbf{Production Engineering Dossiers:} \code{TENANCY.md} (Step 7), \code{SECURITY.md} (Step 16), \code{ARCHITECTURE.md} \& \code{OBSERVABILITY.md} \& \code{VERIFICATION.md} (Step 17), \code{plan.md} \& \code{REVIEW.md} (Step 18), \code{DISTRIBUTION.md} (Step 20), and \code{CLIENT.md} (Step 21).
+  \item \textbf{Proof of Cross-Client Verification:} \code{claude.png} and \code{chatgpt.png} screenshots committed in every build step (1--21), plus 30-prompt/25-prompt evaluation sets in \code{evals/}.
+  \item \textbf{Recorded Engineering Communication:} Up to \textbf{6 project defence videos} (Steps 4, 8, 10, 15, 18, 21) plus a separate \textbf{3-minute client demo video} for the capstone.
+  \item \textbf{Commercial Readiness:} A pricing model grounded in Cloudflare/Neon costs, directory listing submission packs, and a concrete first-service business pitch (what to sell, to whom, and price per result) in Step 21's \code{NOTES.md}.
+  \item \textbf{Exam Readiness Package:} \code{step-22-know-the-exam/scorer/}, fault-drill tests, Domain 3 skill/rule, \code{trend.md}, and Mock A/B reviews.
+  \item \textbf{External Recognition:} Official grade out of 1,000 from The AI Examination Board (listed on \code{RANKING.md} if $\ge$ 720), eligibility for Pakistan's First FDE Hackathon team selection (if submitted by Jan 17, 2027), and a direct launchpad into Part II (\code{learn-self-improving-workers}).
+\end{enumerate}
+
+\subsection{Honest CCDV-F v1.1 Exam Coverage Map}
+\vspace{-2pt}
+\code{docs/ccdv-f-skills-map.md} is explicitly honest: this bootcamp is \emph{strong supporting prep}, not the entire CCDV-F exam (it prepares you for \textbf{PCDV-F Exam 3: Connector Exam}, while CCDV-F also requires Part II / book chapters on agents, SDK, and model optimization):
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} c L{2.6cm} Y@{}}
+\toprule
+\rowcolor{slatelight}\textbf{CCDV-F v1.1 Domain} & \textbf{Weight} & \textbf{Coverage Here} & \textbf{Key Steps / What Remains for Book/Part II} \\
+\midrule
+8. Tools and MCP & 10\% & \textbf{\color{teal}Practised in depth} & Steps 1--4, 10, 16, 18, 20, 21 (remote HTTP only; no stdio server). \\
+7. Security and Safety & 8\% & \textbf{\color{teal}Practised in depth} & Steps 0, 2, 4, 6--7, 12--17, 19--20 (no CC hooks in runtime). \\
+6. Prompt \& Context Eng. & 15\% & \textbf{\color{accent}Grounding / partly} & Steps 2, 6, 8, 16--17 (tool desc.\ \& citations; study session compaction). \\
+4. Eval, Testing \& Debugging & 10\% & \textbf{\color{accent}Eval / partly} & Steps 8, 17, 21, 23 (model refusal/drift \& LLM judge optional). \\
+3. Claude Code & 8\% & \textbf{\color{accent}Operation / partly} & Step 0, all steps, 10, 23 (no plugins/subagents or headless mode). \\
+2. Applications \& Integration & 20\% & \textbf{\color{amber}Partly} & Steps 2, 9--10, 12--13, 17--19, 23 (study Messages API streaming/batch). \\
+1. Agents and Workflows & 17\% & \textbf{\color{crimson}Mostly not covered} & Steps 13, 21 only (study Agent SDK, loops, subagents in book/Part II). \\
+5. Model Selection \& Opt. & 12\% & \textbf{\color{crimson}Mostly not covered} & Steps 17, 20 partial (study tokens, sampling, tiers, cost optimization). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% SECTION 8: GRADING, SUBMISSION & CRITICAL RULES
+% ============================================================
+\section{Grading Rubric, Submission Flow \& Critical Rules}
+\vspace{-2pt}
+\subsection{How Your Work Is Graded (\code{SUBMITTING.md})}
+\small
+\begin{itemize}[itemsep=1pt,topsep=1pt]
+  \item \textbf{Steps 1--20 (10 points each; pass $\ge$ 7):} Works in Claude (2), Works in ChatGPT (2), Builds what the step asks (2), Design \& code quality (1), Security \& tenant isolation (2), \code{NOTES.md} + 3 reflection lines (1).
+  \item \textbf{Step 21 Capstone (20 points; pass $\ge$ 14, with $\ge$ 7 of the first 10):} First 10 points above + Core rows (3), Justified extras (2), Evals \& 4-level \code{VERIFICATION.md} (2), \code{CLIENT.md} acceptance tests (1), Architecture/handover (1), Demo video (1). Must include the required-reading business pitch in \code{NOTES.md} or returned incomplete.
+  \item \textbf{Project Defences (Steps 4, 8, 10, 15, 18, 21):} Mandatory pass/fail (up to 5 min; 10 min for capstone). Must cover 4 items in your own words: (1) works live ($<$1 min), (2) trace one tool end to end in code, (3) explain one tenant-isolation decision + proving test, (4) one thing Claude proposed that you changed/refused/fixed. One re-record allowed on failure.
+  \item \textbf{Steps 22--24 (Pass/Fail):} Honest completion of \code{work/} files, passing \code{scorer/} tests, no copied exam questions, scores matching screenshots/outputs.
+  \item \textbf{Automatic Fails:} Any cross-tenant data leak (or billing/usage bypass from Step 20), an unrotated committed secret, an unreachable submitted server URL, or copied student code.
+\end{itemize}
+
+\subsection{Submission Workflow \& Hard Rules to Follow}
+\small
+\begin{enumerate}[itemsep=1pt,topsep=1pt]
+  \item \textbf{Fork \& clone} \code{panaversity/learn-mcp} via GitHub Desktop (``For my own purposes''). \textbf{Never open a PR} to the upstream repo; PRs are closed without review.
+  \item \textbf{Sync before each step} (\textit{Sync fork} on GitHub $\to$ \textit{Fetch/Pull origin} in GitHub Desktop). Never edit bootcamp files (\code{README.md}, \code{AGENTS.md}, \code{SUBMITTING.md}, step \code{README.md}s, \code{.claude/skills/})---put your notes in \code{NOTES.md}.
+  \item \textbf{Build, check with \code{work-checker}, capture screenshots} (\code{claude.png}, \code{chatgpt.png}, cropping private emails/chats/keys), and write \code{NOTES.md} (live \code{/mcp} URL at top, defence link if milestone, 3 reflection lines at bottom).
+  \item \textbf{Commit, tag, and push manually} in GitHub Desktop using \code{step-01-done} \dots \code{step-24-done}. Tags are final---if fixing after tagging, create \code{step-NN-done-v2}.
+  \item \textbf{Submit via Google Form} (\url{https://forms.gle/u1m8F7UjDJxk3J9M6}) once (solo/hackathon) or after each class milestone (semester edition).
+\end{enumerate}
+
+\begin{tcolorbox}[enhanced,colback=crimson!6,colframe=crimson!75!navy,boxrule=0pt,leftrule=3.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\small\color{navy},title={Quick Checklist of Common Pitfalls to Avoid},attach title to upper={\par\vspace{2pt}}]
+\small
+\begin{itemize}[itemsep=1pt,topsep=1pt]
+  \item \textbf{Secrets:} Keep local keys in \code{.dev.vars} only; deploy secrets via \code{cf workers secrets update}; commit only \code{.dev.vars.example}. If leaked, rotate immediately (deleting the commit does not hide it in a public fork).
+  \item \textbf{Outdated packages/config:} Do \emph{not} use \code{@modelcontextprotocol/sdk} (v1), \code{McpAgent}, \code{wrangler.jsonc} (migrate via \code{cf migrate}), or \code{@cloudflare/vitest-pool-workers}.
+  \item \textbf{Free-tier ceilings:} Delete graded Neon branches (max 10) and export + delete graded D1 databases (max 10)---or open a second free account at Step 13.
+  \item \textbf{Agent permissions:} Don't rely on prompts alone---block \code{git push}, unrequested \code{cf deploy}/\code{cf workers secrets}, and legacy \code{wrangler deploy}/\code{wrangler secret put} in your tool permissions.
+\end{itemize}
+\end{tcolorbox}
+
+\vspace{6pt}
+\begin{center}
+\color{bordergray}\rule{0.6\textwidth}{0.6pt}\\[4pt]
+{\footnotesize\color{slate}\textbf{Summary Reference Card:} Start at \code{step-00-readiness-check/README.md} \;$\to$\; Build Steps 1--21 in your fork \;$\to$\; Keep \code{learn-mcp-step-21} live \;$\to$\; Complete Steps 22--24 for exam readiness \;$\to$\; Submit at \url{https://forms.gle/u1m8F7UjDJxk3J9M6}.}
+\end{center}
+
+\end{document}

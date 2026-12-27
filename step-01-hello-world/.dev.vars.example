@@ -1,0 +1,2 @@
+# Copy this file to .dev.vars for local secrets (Step 01 needs no secrets yet).
+# Never commit .dev.vars or real credentials.
